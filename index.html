@@ -1,0 +1,1581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>DNA Explorer V4.1</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<style>
+*{box-sizing:border-box}
+
+html{scroll-behavior:smooth}
+
+body{
+margin:0;
+font-family:Arial,Helvetica,sans-serif;
+background:#050d18;
+color:#eef7ff;
+}
+
+.nav{
+position:sticky;
+top:0;
+z-index:100;
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:15px;
+padding:12px 20px;
+background:rgba(5,13,24,.97);
+border-bottom:1px solid #203752;
+}
+
+.logo{
+font-size:22px;
+font-weight:bold;
+color:#55ddff;
+}
+
+.nav button{
+background:#10263e;
+border:1px solid #294764;
+color:#fff;
+padding:9px 13px;
+border-radius:8px;
+margin:3px;
+cursor:pointer;
+}
+
+.nav button:hover{background:#1b466b}
+
+section{
+max-width:1250px;
+margin:auto;
+padding:55px 20px;
+}
+
+.hero{
+min-height:88vh;
+display:flex;
+align-items:center;
+justify-content:center;
+text-align:center;
+background:radial-gradient(circle,#12395d,#050d18 65%);
+}
+
+.hero h1{
+font-size:clamp(42px,8vw,80px);
+margin:10px 0;
+color:#55ddff;
+}
+
+.hero h2{
+font-weight:normal;
+color:#d9e8f4;
+}
+
+.hero p{
+max-width:850px;
+margin:15px auto;
+line-height:1.8;
+color:#b9cad9;
+font-size:17px;
+}
+
+.btn{
+background:linear-gradient(135deg,#00b9ff,#635bff);
+border:0;
+color:white;
+font-weight:bold;
+padding:13px 22px;
+border-radius:9px;
+cursor:pointer;
+margin:6px;
+}
+
+.title{
+font-size:38px;
+color:#55ddff;
+margin-bottom:10px;
+}
+
+.sub{
+color:#a9bfd1;
+line-height:1.7;
+}
+
+/* 3D AREA */
+
+.viewer{
+display:grid;
+grid-template-columns:minmax(0,1fr) 320px;
+gap:18px;
+margin-top:30px;
+}
+
+#dna{
+height:650px;
+position:relative;
+overflow:hidden;
+border:1px solid #294964;
+border-radius:16px;
+background:radial-gradient(circle,#102943,#020711 75%);
+}
+
+#dna canvas{
+display:block;
+width:100%;
+height:100%;
+}
+
+.panel{
+background:#0b1b2d;
+border:1px solid #29445e;
+border-radius:16px;
+padding:20px;
+}
+
+.panel h3{
+color:#55ddff;
+margin-top:0;
+}
+
+.control{
+width:100%;
+padding:11px;
+margin:5px 0;
+border-radius:8px;
+border:1px solid #2c4c68;
+background:#112b45;
+color:white;
+cursor:pointer;
+}
+
+.control:hover{background:#1b4668}
+
+.info{
+margin-top:18px;
+padding:15px;
+background:#071322;
+border:1px solid #243e56;
+border-radius:10px;
+}
+
+.info h4{
+color:#55ddff;
+margin:0 0 8px;
+}
+
+.info p{
+color:#c4d3df;
+line-height:1.55;
+font-size:14px;
+}
+
+.legend{
+margin-top:18px;
+}
+
+.legend div{
+display:flex;
+align-items:center;
+gap:9px;
+margin:9px 0;
+color:#c5d5e2;
+}
+
+.dot{
+width:14px;
+height:14px;
+border-radius:50%;
+display:inline-block;
+}
+
+.red{background:#ff4f81}
+.blue{background:#4ddcff}
+.green{background:#58dfa4}
+.yellow{background:#ffbd55}
+.purple{background:#9b6cff}
+.white{background:#fff}
+
+/* STRUCTURE */
+
+.structure{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+gap:18px;
+margin-top:30px;
+}
+
+.card{
+background:#0b1b2d;
+border:1px solid #203c57;
+border-radius:14px;
+padding:21px;
+}
+
+.card h3{
+color:#55ddff;
+}
+
+.card p{
+line-height:1.65;
+color:#c3d2de;
+}
+
+/* SEARCH */
+
+.search{
+display:flex;
+gap:10px;
+margin:25px 0;
+}
+
+.search input{
+flex:1;
+padding:14px;
+border-radius:9px;
+border:1px solid #31516c;
+background:#0b1b2d;
+color:white;
+font-size:16px;
+}
+
+.result{
+display:none;
+background:#0b1b2d;
+border:1px solid #31516c;
+border-radius:12px;
+padding:20px;
+}
+
+.result h3{color:#55ddff}
+
+/* QUIZ */
+
+.question{
+background:#0b1b2d;
+border:1px solid #203c57;
+border-radius:13px;
+padding:20px;
+margin:18px 0;
+}
+
+.question h3{margin-top:0}
+
+.option{
+width:100%;
+text-align:left;
+padding:12px;
+margin:6px 0;
+border-radius:8px;
+border:1px solid #294762;
+background:#112a43;
+color:white;
+cursor:pointer;
+}
+
+.option:hover{background:#1a476a}
+
+.correct{background:#145d42!important}
+.wrong{background:#713444!important}
+
+#score{
+font-size:22px;
+font-weight:bold;
+color:#55ddff;
+}
+
+footer{
+text-align:center;
+padding:30px;
+border-top:1px solid #203752;
+background:#020711;
+color:#8da5b8;
+}
+
+/* MOBILE */
+
+@media(max-width:800px){
+
+.nav{
+flex-direction:column;
+}
+
+.viewer{
+grid-template-columns:1fr;
+}
+
+#dna{
+height:520px;
+}
+
+section{
+padding:40px 14px;
+}
+
+.search{
+flex-direction:column;
+}
+
+.title{
+font-size:31px;
+}
+
+}
+</style>
+</head>
+
+<body>
+
+<nav class="nav">
+
+<div class="logo">🧬 DNA Explorer V4.1</div>
+
+<div>
+<button onclick="go('home')">Home</button>
+<button onclick="go('explorer')">3D DNA</button>
+<button onclick="go('structure')">Structure</button>
+<button onclick="go('search')">Search</button>
+<button onclick="go('quiz')">Quiz</button>
+</div>
+
+</nav>
+
+
+<!-- HOME -->
+
+<section id="home" class="hero">
+
+<div>
+
+<h1>🧬 DNA Explorer</h1>
+
+<h2>Interactive 3D Molecular Biology</h2>
+
+<p>
+DNA, or deoxyribonucleic acid, is the molecule that stores
+hereditary information in living organisms. Its famous
+double-helix structure is formed by two complementary
+polynucleotide strands.
+</p>
+
+<p>
+Explore the DNA molecule in three dimensions and learn how
+nucleotides, sugars, phosphates, nitrogenous bases and
+hydrogen bonds work together.
+</p>
+
+<button class="btn" onclick="go('explorer')">
+Explore the 3D DNA
+</button>
+
+<button class="btn" onclick="go('structure')">
+Learn DNA Structure
+</button>
+
+</div>
+
+</section>
+
+
+<!-- 3D EXPLORER -->
+
+<section id="explorer">
+
+<h2 class="title">3D DNA Explorer</h2>
+
+<p class="sub">
+The model is organized to show the major structural components
+of DNA. Drag the molecule with your finger or mouse. You can
+also zoom and rotate it using the controls.
+</p>
+
+<div class="viewer">
+
+<div id="dna"></div>
+
+<div class="panel">
+
+<h3>3D Controls</h3>
+
+<button class="control" onclick="toggleAuto()">
+⏯ Auto Rotation
+</button>
+
+<button class="control" onclick="rotLeft()">
+↶ Rotate Left
+</button>
+
+<button class="control" onclick="rotRight()">
+↷ Rotate Right
+</button>
+
+<button class="control" onclick="zoomIn()">
+＋ Zoom In
+</button>
+
+<button class="control" onclick="zoomOut()">
+－ Zoom Out
+</button>
+
+<button class="control" onclick="resetModel()">
+⟳ Reset
+</button>
+
+<div class="info" id="info">
+
+<h4>DNA Molecule</h4>
+
+<p>
+Tap a colored component of the model to learn about it.
+</p>
+
+</div>
+
+<div class="legend">
+
+<h3>Legend</h3>
+
+<div><span class="dot red"></span>Adenine (A)</div>
+<div><span class="dot blue"></span>Thymine (T)</div>
+<div><span class="dot green"></span>Cytosine (C)</div>
+<div><span class="dot yellow"></span>Guanine (G)</div>
+<div><span class="dot purple"></span>Phosphate</div>
+<div><span class="dot white"></span>Deoxyribose</div>
+
+</div>
+
+</div>
+
+</div>
+
+</section>
+
+
+<!-- STRUCTURE -->
+
+<section id="structure">
+
+<h2 class="title">DNA Structure</h2>
+
+<p class="sub">
+DNA has several important structural components. Understanding
+each component makes the double helix easier to understand.
+</p>
+
+<div class="structure">
+
+<div class="card">
+<h3>1. DNA</h3>
+<p>
+DNA stands for deoxyribonucleic acid. It is a nucleic acid
+that stores hereditary information. The information is encoded
+in the sequence of nitrogenous bases.
+</p>
+</div>
+
+<div class="card">
+<h3>2. Nucleotide</h3>
+<p>
+A nucleotide is the basic repeating unit of DNA. A DNA
+nucleotide contains a phosphate group, a deoxyribose sugar
+and one nitrogenous base.
+</p>
+</div>
+
+<div class="card">
+<h3>3. Deoxyribose</h3>
+<p>
+Deoxyribose is the five-carbon sugar present in DNA.
+It connects the phosphate group to the nitrogenous base
+and forms part of the DNA backbone.
+</p>
+</div>
+
+<div class="card">
+<h3>4. Phosphate</h3>
+<p>
+Phosphate groups alternate with deoxyribose sugars to form
+the outer sugar-phosphate backbone of each DNA strand.
+</p>
+</div>
+
+<div class="card">
+<h3>5. Adenine</h3>
+<p>
+Adenine, represented by A, is a purine nitrogenous base.
+It normally forms a complementary pair with thymine.
+</p>
+</div>
+
+<div class="card">
+<h3>6. Thymine</h3>
+<p>
+Thymine, represented by T, is a pyrimidine nitrogenous base.
+It normally pairs with adenine.
+</p>
+</div>
+
+<div class="card">
+<h3>7. Cytosine</h3>
+<p>
+Cytosine, represented by C, is a pyrimidine nitrogenous
+base. It normally pairs with guanine.
+</p>
+</div>
+
+<div class="card">
+<h3>8. Guanine</h3>
+<p>
+Guanine, represented by G, is a purine nitrogenous base.
+It normally pairs with cytosine.
+</p>
+</div>
+
+<div class="card">
+<h3>9. Hydrogen Bonds</h3>
+<p>
+Hydrogen bonds connect complementary bases across the two
+DNA strands. A–T has two hydrogen bonds, while C–G has three.
+</p>
+</div>
+
+<div class="card">
+<h3>10. Base Pairing</h3>
+<p>
+Complementary base pairing means A pairs with T and C pairs
+with G in normal double-stranded DNA.
+</p>
+</div>
+
+<div class="card">
+<h3>11. Double Helix</h3>
+<p>
+The two DNA strands twist around one another to form the
+double-helix structure.
+</p>
+</div>
+
+<div class="card">
+<h3>12. Backbone</h3>
+<p>
+The sugar-phosphate backbone is located on the outside of
+the DNA molecule, while the nitrogenous bases point inward.
+</p>
+</div>
+
+</div>
+
+</section>
+
+
+<!-- SEARCH -->
+
+<section id="search">
+
+<h2 class="title">🔎 DNA Search</h2>
+
+<p class="sub">
+Search for an important DNA term.
+</p>
+
+<div class="search">
+
+<input id="searchInput"
+placeholder="Try adenine, nucleotide, DNA..."
+oninput="searchDNA()">
+
+<button class="btn" onclick="searchDNA()">Search</button>
+
+</div>
+
+<div class="result" id="result"></div>
+
+</section>
+
+
+<!-- QUIZ -->
+
+<section id="quiz">
+
+<h2 class="title">🧠 DNA Quiz</h2>
+
+<p class="sub">
+Test your understanding of DNA structure.
+</p>
+
+<div class="question">
+
+<h3>1. What does DNA stand for?</h3>
+
+<button class="option" onclick="answer(this,false)">
+Deoxyribose Nitrogen Acid
+</button>
+
+<button class="option" onclick="answer(this,true)">
+Deoxyribonucleic Acid
+</button>
+
+<button class="option" onclick="answer(this,false)">
+Double Nucleic Acid
+</button>
+
+</div>
+
+
+<div class="question">
+
+<h3>2. Which base pairs with adenine?</h3>
+
+<button class="option" onclick="answer(this,false)">
+Guanine
+</button>
+
+<button class="option" onclick="answer(this,true)">
+Thymine
+</button>
+
+<button class="option" onclick="answer(this,false)">
+Cytosine
+</button>
+
+</div>
+
+
+<div class="question">
+
+<h3>3. Which base pairs with cytosine?</h3>
+
+<button class="option" onclick="answer(this,false)">
+Adenine
+</button>
+
+<button class="option" onclick="answer(this,true)">
+Guanine
+</button>
+
+<button class="option" onclick="answer(this,false)">
+Thymine
+</button>
+
+</div>
+
+
+<div class="question">
+
+<h3>4. How many hydrogen bonds are normally found between A and T?</h3>
+
+<button class="option" onclick="answer(this,true)">2</button>
+
+<button class="option" onclick="answer(this,false)">3</button>
+
+<button class="option" onclick="answer(this,false)">4</button>
+
+</div>
+
+
+<div class="question">
+
+<h3>5. What are the three components of a DNA nucleotide?</h3>
+
+<button class="option" onclick="answer(this,true)">
+Phosphate, deoxyribose and nitrogenous base
+</button>
+
+<button class="option" onclick="answer(this,false)">
+Protein, lipid and glucose
+</button>
+
+<button class="option" onclick="answer(this,false)">
+RNA, protein and glucose
+</button>
+
+</div>
+
+<p id="score">Score: 0 / 5</p>
+
+</section>
+
+
+<footer>
+DNA Explorer V4.1 • Interactive Biology Learning Project
+</footer>
+
+
+<script>
+
+/* NAVIGATION */
+
+function go(id){
+document.getElementById(id).scrollIntoView({
+behavior:"smooth"
+});
+}
+
+
+/* INFORMATION */
+
+const information={
+
+DNA:{
+title:"DNA",
+text:"DNA stands for deoxyribonucleic acid. It stores hereditary information and contains instructions encoded in the order of its nitrogenous bases."
+},
+
+A:{
+title:"Adenine (A)",
+text:"Adenine is a purine nitrogenous base. In normal double-stranded DNA it pairs with thymine and forms two hydrogen bonds."
+},
+
+T:{
+title:"Thymine (T)",
+text:"Thymine is a pyrimidine nitrogenous base. In normal double-stranded DNA it pairs with adenine and forms two hydrogen bonds."
+},
+
+C:{
+title:"Cytosine (C)",
+text:"Cytosine is a pyrimidine nitrogenous base. It pairs with guanine and forms three hydrogen bonds."
+},
+
+G:{
+title:"Guanine (G)",
+text:"Guanine is a purine nitrogenous base. It pairs with cytosine and forms three hydrogen bonds."
+},
+
+Sugar:{
+title:"Deoxyribose Sugar",
+text:"Deoxyribose is the five-carbon sugar found in DNA. It forms part of the sugar-phosphate backbone."
+},
+
+Phosphate:{
+title:"Phosphate Group",
+text:"Phosphate groups alternate with deoxyribose sugars to form the outer backbone of DNA."
+},
+
+Hydrogen:{
+title:"Hydrogen Bonds",
+text:"Hydrogen bonds connect complementary nitrogenous bases. A-T has two and C-G has three."
+}
+
+};
+
+
+/* THREE JS */
+
+let scene;
+let camera;
+let renderer;
+let group;
+
+let auto=true;
+let distance=17;
+
+let dragging=false;
+let oldX=0;
+let oldY=0;
+
+
+/* MATERIALS */
+
+const mats={
+
+A:new THREE.MeshStandardMaterial({
+color:0xff4f81
+}),
+
+T:new THREE.MeshStandardMaterial({
+color:0x4ddcff
+}),
+
+C:new THREE.MeshStandardMaterial({
+color:0x58dfa4
+}),
+
+G:new THREE.MeshStandardMaterial({
+color:0xffbd55
+}),
+
+phosphate:new THREE.MeshStandardMaterial({
+color:0x9b6cff
+}),
+
+sugar:new THREE.MeshStandardMaterial({
+color:0xffffff
+}),
+
+bond:new THREE.MeshBasicMaterial({
+color:0xffffff
+})
+
+};
+
+
+/* CREATE CYLINDER BETWEEN POINTS */
+
+function cylinderBetween(a,b,r,material){
+
+const direction=new THREE.Vector3().subVectors(b,a);
+
+const length=direction.length();
+
+const geometry=new THREE.CylinderGeometry(
+r,r,length,10
+);
+
+const mesh=new THREE.Mesh(
+geometry,
+material
+);
+
+mesh.position.copy(a).add(b).multiplyScalar(.5);
+
+mesh.quaternion.setFromUnitVectors(
+new THREE.Vector3(0,1,0),
+direction.normalize()
+);
+
+return mesh;
+}
+
+
+/* CREATE DNA */
+
+function createDNA(){
+
+const container=document.getElementById("dna");
+
+scene=new THREE.Scene();
+
+scene.background=new THREE.Color(0x020711);
+
+camera=new THREE.PerspectiveCamera(
+45,
+container.clientWidth/container.clientHeight,
+.1,
+100
+);
+
+camera.position.z=distance;
+
+
+renderer=new THREE.WebGLRenderer({
+antialias:true
+});
+
+renderer.setPixelRatio(
+Math.min(window.devicePixelRatio,2)
+);
+
+renderer.setSize(
+container.clientWidth,
+container.clientHeight
+);
+
+container.appendChild(renderer.domElement);
+
+
+/* LIGHT */
+
+scene.add(
+new THREE.AmbientLight(0xffffff,1.7)
+);
+
+const light=new THREE.DirectionalLight(
+0xffffff,2
+);
+
+light.position.set(5,10,10);
+
+scene.add(light);
+
+
+/* GROUP */
+
+group=new THREE.Group();
+
+scene.add(group);
+
+
+/* PARAMETERS */
+
+const pairs=28;
+
+const radius=3.2;
+
+const height=14;
+
+const step=height/(pairs-1);
+
+const twist=Math.PI/5;
+
+
+/* BACKBONES */
+
+const left=[];
+const right=[];
+
+for(let i=0;i<pairs;i++){
+
+const angle=i*twist;
+
+const y=-height/2+i*step;
+
+left.push(
+new THREE.Vector3(
+radius*Math.cos(angle),
+y,
+radius*Math.sin(angle)
+)
+);
+
+right.push(
+new THREE.Vector3(
+radius*Math.cos(angle+Math.PI),
+y,
+radius*Math.sin(angle+Math.PI)
+)
+);
+
+}
+
+
+const curve1=new THREE.CatmullRomCurve3(left);
+
+const curve2=new THREE.CatmullRomCurve3(right);
+
+
+const tube1=new THREE.Mesh(
+new THREE.TubeGeometry(
+curve1,300,.13,12,false
+),
+mats.phosphate
+);
+
+const tube2=new THREE.Mesh(
+new THREE.TubeGeometry(
+curve2,300,.13,12,false
+),
+mats.phosphate
+);
+
+tube1.userData={
+type:"Phosphate",
+title:"Sugar-Phosphate Backbone"
+};
+
+tube2.userData={
+type:"Phosphate",
+title:"Sugar-Phosphate Backbone"
+};
+
+group.add(tube1);
+group.add(tube2);
+
+
+/* BASE PAIRS */
+
+for(let i=0;i<pairs;i++){
+
+const angle=i*twist;
+
+const y=-height/2+i*step;
+
+const p1=left[i];
+const p2=right[i];
+
+
+/* SUGAR */
+
+const s1=new THREE.Mesh(
+new THREE.SphereGeometry(.30,18,18),
+mats.sugar
+);
+
+s1.position.lerpVectors(
+p1,
+new THREE.Vector3(0,y,0),
+.27
+);
+
+s1.userData=information.Sugar;
+
+group.add(s1);
+
+
+const s2=new THREE.Mesh(
+new THREE.SphereGeometry(.30,18,18),
+mats.sugar
+);
+
+s2.position.lerpVectors(
+p2,
+new THREE.Vector3(0,y,0),
+.27
+);
+
+s2.userData=information.Sugar;
+
+group.add(s2);
+
+
+/* PHOSPHATE MARKERS */
+
+if(i%2===0){
+
+const ph1=new THREE.Mesh(
+new THREE.SphereGeometry(.25,16,16),
+mats.phosphate
+);
+
+ph1.position.copy(p1);
+
+ph1.userData=information.Phosphate;
+
+group.add(ph1);
+
+
+const ph2=new THREE.Mesh(
+new THREE.SphereGeometry(.25,16,16),
+mats.phosphate
+);
+
+ph2.position.copy(p2);
+
+ph2.userData=information.Phosphate;
+
+group.add(ph2);
+
+}
+
+
+/* BASE TYPE */
+
+let b1,b2;
+
+if(i%2===0){
+b1="A";
+b2="T";
+}else{
+b1="C";
+b2="G";
+}
+
+
+/* BASE POSITIONS */
+
+const center1=new THREE.Vector3(0,y,0);
+
+const base1=new THREE.Vector3()
+.lerpVectors(
+p1,
+center1,
+.55
+);
+
+const base2=new THREE.Vector3()
+.lerpVectors(
+p2,
+center1,
+.55
+);
+
+
+/* BASES */
+
+const m1=new THREE.Mesh(
+new THREE.SphereGeometry(.42,20,20),
+mats[b1]
+);
+
+m1.position.copy(base1);
+
+m1.userData=information[b1];
+
+group.add(m1);
+
+
+const m2=new THREE.Mesh(
+new THREE.SphereGeometry(.42,20,20),
+mats[b2]
+);
+
+m2.position.copy(base2);
+
+m2.userData=information[b2];
+
+group.add(m2);
+
+
+/* BASE BOND */
+
+const midpoint1=base1.clone();
+
+const midpoint2=base2.clone();
+
+
+if(b1==="A"){
+
+addHydrogenBonds(
+midpoint1,
+midpoint2,
+2
+);
+
+}else{
+
+addHydrogenBonds(
+midpoint1,
+midpoint2,
+3
+);
+
+}
+
+}
+
+
+/* Slight tilt */
+
+group.rotation.x=.15;
+
+animate();
+
+setupTouch();
+
+}
+
+
+/* HYDROGEN BONDS */
+
+function addHydrogenBonds(a,b,count){
+
+const direction=new THREE.Vector3()
+.subVectors(b,a)
+.normalize();
+
+const total=b.distanceTo(a);
+
+for(let i=0;i<count;i++){
+
+const t=(i+1)/(count+1);
+
+const center=new THREE.Vector3()
+.lerpVectors(a,b,t);
+
+const smallStart=center.clone()
+.add(new THREE.Vector3(-.18,0,0));
+
+const smallEnd=center.clone()
+.add(new THREE.Vector3(.18,0,0));
+
+const bond=cylinderBetween(
+smallStart,
+smallEnd,
+.035,
+mats.bond
+);
+
+bond.userData=information.Hydrogen;
+
+group.add(bond);
+
+}
+
+}
+
+
+/* ANIMATION */
+
+function animate(){
+
+requestAnimationFrame(animate);
+
+if(auto){
+
+group.rotation.y+=.0035;
+
+}
+
+renderer.render(
+scene,
+camera
+);
+
+}
+
+
+/* CONTROLS */
+
+function toggleAuto(){
+
+auto=!auto;
+
+}
+
+function rotLeft(){
+
+group.rotation.y-=.35;
+
+}
+
+function rotRight(){
+
+group.rotation.y+=.35;
+
+}
+
+function zoomIn(){
+
+distance=Math.max(8,distance-1);
+
+camera.position.z=distance;
+
+}
+
+function zoomOut(){
+
+distance=Math.min(28,distance+1);
+
+camera.position.z=distance;
+
+}
+
+function resetModel(){
+
+distance=17;
+
+camera.position.z=17;
+
+group.rotation.set(.15,0,0);
+
+}
+
+
+/* TOUCH */
+
+function setupTouch(){
+
+const canvas=renderer.domElement;
+
+canvas.addEventListener(
+"pointerdown",
+e=>{
+
+dragging=true;
+
+oldX=e.clientX;
+oldY=e.clientY;
+
+canvas.setPointerCapture(e.pointerId);
+
+}
+);
+
+canvas.addEventListener(
+"pointermove",
+e=>{
+
+if(!dragging)return;
+
+const dx=e.clientX-oldX;
+const dy=e.clientY-oldY;
+
+group.rotation.y+=dx*.009;
+group.rotation.x+=dy*.009;
+
+oldX=e.clientX;
+oldY=e.clientY;
+
+}
+);
+
+canvas.addEventListener(
+"pointerup",
+()=>dragging=false
+);
+
+canvas.addEventListener(
+"pointercancel",
+()=>dragging=false
+);
+
+canvas.addEventListener(
+"wheel",
+e=>{
+
+e.preventDefault();
+
+if(e.deltaY<0)zoomIn();
+else zoomOut();
+
+},
+{passive:false}
+);
+
+
+/* CLICK */
+
+canvas.addEventListener(
+"click",
+onModelClick
+);
+
+}
+
+
+/* CLICK INFORMATION */
+
+const raycaster=new THREE.Raycaster();
+
+const mouse=new THREE.Vector2();
+
+function onModelClick(event){
+
+const rect=renderer.domElement.getBoundingClientRect();
+
+mouse.x=
+((event.clientX-rect.left)/rect.width)*2-1;
+
+mouse.y=
+-((event.clientY-rect.top)/rect.height)*2+1;
+
+raycaster.setFromCamera(
+mouse,
+camera
+);
+
+const hits=raycaster.intersectObjects(
+group.children,
+true
+);
+
+if(hits.length){
+
+const data=hits[0].object.userData;
+
+if(data && data.title){
+
+showInfo(
+data.title,
+data.text
+);
+
+}
+
+}
+
+}
+
+
+/* INFO PANEL */
+
+function showInfo(title,text){
+
+document.getElementById("info").innerHTML=
+"<h4>"+title+"</h4><p>"+text+"</p>";
+
+}
+
+
+/* SEARCH DATABASE */
+
+const terms={
+
+dna:{
+title:"DNA",
+text:"DNA stands for deoxyribonucleic acid. It stores hereditary information in the sequence of its bases."
+},
+
+nucleotide:{
+title:"Nucleotide",
+text:"A DNA nucleotide consists of a phosphate group, a deoxyribose sugar and a nitrogenous base."
+},
+
+adenine:{
+title:"Adenine (A)",
+text:"Adenine is a purine base that normally pairs with thymine through two hydrogen bonds."
+},
+
+thymine:{
+title:"Thymine (T)",
+text:"Thymine is a pyrimidine base that normally pairs with adenine through two hydrogen bonds."
+},
+
+cytosine:{
+title:"Cytosine (C)",
+text:"Cytosine is a pyrimidine base that normally pairs with guanine through three hydrogen bonds."
+},
+
+guanine:{
+title:"Guanine (G)",
+text:"Guanine is a purine base that normally pairs with cytosine through three hydrogen bonds."
+},
+
+phosphate:{
+title:"Phosphate Group",
+text:"Phosphate groups alternate with deoxyribose sugars to form the DNA backbone."
+},
+
+sugar:{
+title:"Deoxyribose Sugar",
+text:"Deoxyribose is the five-carbon sugar found in DNA."
+},
+
+hydrogen:{
+title:"Hydrogen Bonds",
+text:"Hydrogen bonds connect complementary bases. A-T has two while C-G has three."
+},
+
+"double helix":{
+title:"Double Helix",
+text:"The DNA double helix consists of two complementary strands twisted around each other."
+},
+
+"base pairing":{
+title:"Base Pairing",
+text:"Base pairing means that adenine pairs with thymine and cytosine pairs with guanine."
+}
+
+};
+
+
+function searchDNA(){
+
+const q=document
+.getElementById("searchInput")
+.value
+.toLowerCase()
+.trim();
+
+const result=document.getElementById("result");
+
+if(!q){
+
+result.style.display="none";
+
+return;
+
+}
+
+let found=null;
+
+for(const key in terms){
+
+if(
+key.includes(q) ||
+terms[key].title.toLowerCase().includes(q)
+){
+
+found=terms[key];
+
+break;
+
+}
+
+}
+
+if(found){
+
+result.innerHTML=
+"<h3>"+found.title+"</h3>"+
+"<p>"+found.text+"</p>";
+
+}else{
+
+result.innerHTML=
+"<h3>Term not found</h3>"+
+"<p>Try DNA, nucleotide, adenine, thymine, cytosine, guanine, phosphate, sugar, hydrogen, double helix or base pairing.</p>";
+
+}
+
+result.style.display="block";
+
+}
+
+
+/* QUIZ */
+
+let score=0;
+
+function answer(button,correct){
+
+const question=button.parentElement;
+
+if(question.dataset.done)return;
+
+question.dataset.done="yes";
+
+const buttons=
+question.querySelectorAll(".option");
+
+if(correct){
+
+button.classList.add("correct");
+
+score++;
+
+}else{
+
+button.classList.add("wrong");
+
+buttons.forEach(b=>{
+
+if(
+b.getAttribute("onclick") &&
+b.getAttribute("onclick").includes("true")
+){
+
+b.classList.add("correct");
+
+}
+
+});
+
+}
+
+document.getElementById("score").textContent=
+"Score: "+score+" / 5";
+
+}
+
+
+/* RESIZE */
+
+window.addEventListener(
+"resize",
+()=>{
+
+const container=
+document.getElementById("dna");
+
+if(!renderer)return;
+
+camera.aspect=
+container.clientWidth/
+container.clientHeight;
+
+camera.updateProjectionMatrix();
+
+renderer.setSize(
+container.clientWidth,
+container.clientHeight
+);
+
+}
+);
+
+
+/* START */
+
+window.addEventListener(
+"load",
+createDNA
+);
+
+</script>
+
+</body>
+</html>
